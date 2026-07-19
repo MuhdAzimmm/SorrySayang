@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Apology Story & Good Luck Wish</title>
+    <!-- Tailwind CSS for responsive grid layouts and modern design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Fredoka', 'Comfortaa', sans-serif;
+            background: #09070f;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1024px;
+            max-height: 700px;
+            overflow: hidden;
+            /* Starry night/space background image */
+            background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20220118/pngtree-aesthetically-cute-green-background-with-small-plants-on-the-side-image_983414.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            touch-action: none; /* Crucial for preventing default swipe-to-scroll on mobile during drag */
+        }
+
+        @keyframes floatCute {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1deg); }
+        }
+
+        .floating {
+            animation: floatCute 4.0s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .wiggling {
+            animation: wiggle 2.0s ease-in-out infinite;
+        }
+
+        /* Perfectly centered container keeping the character locked in place */
+        .character-container-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 340px;
+            height: 340px;
+            z-index: 10;
+        }
+
+        .character-art {
+            width: 100%;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        /* Image-based leeches around the character */
+        .leech {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.5));
+            z-index: 20;
+            cursor: grab;
+        }
+
+        /* Interactive drag image-based spray bottle */
+        .spray-bottle {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            width: 100px;
+            height: 130px;
+            cursor: grab;
+            z-index: 30;
+            filter: drop-shadow(0 12px 24px rgba(0,0,0,0.6));
+            touch-action: none;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .spray-bottle:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+        }
+
+        @keyframes pulseGuide {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.4; }
+            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.8; }
+        }
+
+        /* Spray particle styling */
+        .spray-mist {
+            position: absolute;
+            pointer-events: none;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(251, 113, 133, 0.95) 0%, rgba(147, 51, 234, 0) 70%);
+            border-radius: 50%;
+            z-index: 25;
+            opacity: 0;
+        }
+
+        /* Pop-up beautiful fade-in scale animation */
+        .fade-in-popup {
+            animation: elegantFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes elegantFadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%) scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <!-- Target indicator outline -->
+        <div id="target-ring" class="target-guide"></div>
+
+        <!-- Floating instructions bar -->
+        <div id="header-guide" class="absolute top-8 left-0 right-0 text-center z-40 px-4 transition-all duration-500">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-rose-300 to-indigo-300 drop-shadow-md">
+                For My Sweet Rania
+            </h1>
+            <p class="text-xs md:text-sm text-black-200/80 mt-2 tracking-wider uppercase font-semibold">
+                Click & Drag the Magical Potion onto You to Attract the leeches
+            </p>
+        </div>
+
+        <!-- Center Character Avatar Wrapper (Set back to perfect center) -->
+        <div id="character-wrapper" class="character-container-wrapper">
+            <!-- Floating inner node - circular borders, backgrounds, and clipping filters removed -->
+            <div id="character-inner" class="character-art floating">
+                
+                <!-- NOTE: Replace these with your transparent PNG file paths (e.g., "char1.png") -->
+                <!-- State 1: Normal/Stressed (Initial State) -->
+                <img id="char-1" 
+                     class="w-full h-full object-contain transition-all duration-300" 
+                     src="rania1.png" 
+                     alt="Normal/Unaware Character"
+                     onerror="this.src='https://placehold.co/240x240/1e1b4b/fda4af?text=Normal+Girl+🌸'">
+
+                <!-- State 2: Shocked / Transforming (0.30s Phase) -->
+                <img id="char-2" 
+                     class="w-full h-full object-contain transition-all duration-300 hidden" 
+                     src="rania2.png" 
+                     alt="Surprised Character"
+                     onerror="this.src='https://placehold.co/240x240/1e1b4b/c084fc?text=Worried+Girl+😰'">
+
+                <!-- State 3: Relieved / Happy / Grateful (Final Stage) -->
+                <img id="char-3" 
+                     class="w-full h-full object-contain transition-all duration-300 hidden" 
+                     src="rania3.png" 
+                     alt="Relieved/Happy Character"
+                     onerror="this.src='https://placehold.co/240x240/1e1b4b/f43f5e?text=Happy+Girl+💖'">
+                     
+            </div>
+        </div>
+
+        <!-- Leech 1 Image (Wiggling on the left side - borders, backgrounds and padding containers removed) -->
+        <div id="leech1" class="leech wiggling" style="top: 25%; left: 15%;">
+            <img class="w-full h-full object-contain" 
+                 src="https://media.tenor.com/bxoU14jtTF4AAAAi/chris-timmons-snuggle.gif" 
+                 alt="Leech Stress Monster"
+                 onerror="this.src='https://placehold.co/100x100/a855f7/ffffff?text=Stress+👾'">
+        </div>
+
+        <!-- Leech 2 Image (Wiggling on the right side - borders, backgrounds and padding containers removed) -->
+        <div id="leech2" class="leech wiggling" style="top: 52%; right: 15%; animation-delay: -0.8s;">
+            <img class="w-full h-full object-contain" 
+                 src="https://media.tenor.com/bxoU14jtTF4AAAAi/chris-timmons-snuggle.gif" 
+                 alt="Leech Worry Monster"
+                 onerror="this.src='https://placehold.co/100x100/ec4899/ffffff?text=Worry+👾'">
+        </div>
+
+        <!-- Drag-and-Drop Spray Potion Bottle (borders, backgrounds and padding containers removed) -->
+        <div id="spray-bottle" class="spray-bottle">
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-[10px] py-1 px-3 rounded-full whitespace-nowrap font-sans font-extrabold shadow-lg tracking-widest uppercase animate-bounce pointer-events-none z-50">
+                DRAG ME! 🌸
+            </div>
+            <img class="w-full h-full object-contain" 
+                 src="perfume.png" 
+                 alt="Magic Spray Potion"
+                 onerror="this.src='https://placehold.co/120x150/f43f5e/ffffff?text=Potion+✨'">
+        </div>
+
+<!-- Center Apology & Good Luck Popup Message Card (Saiz Lebih Kompak) -->
+<div id="popup-message" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[360px] bg-slate-950/95 backdrop-blur-2xl border border-pink-500/40 rounded-2xl p-4 md:p-5 text-center shadow-[0_15px_45px_rgba(244,63,94,0.4)] z-50">
+    
+    <!-- Her Video (Saiz Tinggi Dikurangkan) -->
+    <div class="flex justify-center mb-3 overflow-hidden rounded-xl border border-pink-500/30 shadow-[0_0_15px_rgba(244,63,94,0.15)]">
+        <video class="w-full h-36 object-cover" autoplay loop muted playsinline>
+            <source src="ourmemories.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- SECTION 1: Wish for Forgiveness -->
+    <div class="mb-3">
+        <h2 class="text-l md:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-rose-300 to-purple-300 mb-1">
+            Sayangg! Saya Mintak Maaf Tau
+        </h2>
+        <p class="text-xs md:text-sm text-purple-200/90 leading-normal font-sans px-1">
+            Saya mintak maaf sangat pasal harini. I will do better for you sayang! Sorry sebab buat perangai harini. sorry rosakkan mood awak harini. semoga dengan website saya buat ni awak boleh maafkan saya hee. sorry sebab curi idea website birthday awak awal. saya buat lagi special birthday nnti okay. love you sayang 💕
+        </p>
+    </div>
+
+    <!-- Subtle Decorative Separator (Lebih Nipis & Rapat) -->
+    <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-pink-500/30 to-transparent my-2.5"></div>
+
+    <!-- SECTION 2: Wish for Her Final Paper -->
+    <div class="bg-gradient-to-r from-pink-500/15 via-purple-500/10 to-indigo-500/15 border border-pink-500/30 rounded-xl p-3.5 shadow-inner">
+        <span class="block text-[10px] font-bold tracking-widest text-pink-400 uppercase mb-1">Untuk First Paper Awak</span>
+        <p class="text-xs md:text-sm font-bold text-yellow-300 leading-snug drop-shadow-sm">
+            Saya yakin awak boleh buat sayang. Saya tau awak boleh. saya percayakan awak. Semoga dipermudahkan urusan. Awak Ingat semua awak Hafal. Saya Nak Awak Jawab Exam dengan keadaan yang tenang dan happy. Saya proud dengan sayang saya ni. Awak boleh buat tau sayang! 💖
+        </p>
+        <p class="text-[11px] text-indigo-200/70 mt-1.5 italic">
+            Saya percayakan awak sepenuh hati saya. Good luck sayang! 💕
+        </p>
+    </div>
+</div>
+
+    </div>
+
+    <script>
+        const sprayBottle = document.getElementById('spray-bottle');
+        const characterWrapper = document.getElementById('character-wrapper');
+        const characterInner = document.getElementById('character-inner');
+        const char1 = document.getElementById('char-1');
+        const char2 = document.getElementById('char-2');
+        const char3 = document.getElementById('char-3');
+        const leech1 = document.getElementById('leech1');
+        const leech2 = document.getElementById('leech2');
+        const popupMessage = document.getElementById('popup-message');
+        const headerGuide = document.getElementById('header-guide');
+        const targetRing = document.getElementById('target-ring');
+        const container = document.getElementById('game-container');
+
+        // --- NEW: Audio Assets Setup ---
+        // Magical chime/sparkle effect for the potion bottle spray
+        const spraySound = new Audio('spray.mp3'); // Replace with your own sound file URL if needed
+        
+        // Cute cartoon pop sound effect for the leeches arriving/attaching
+        const leechSound = new Audio('leech.mp3');
+        
+        // Sweet background instrumental loop song for the final wish card
+        const sweetSong = new Audio('sweet.mp3');
+        sweetSong.loop = true;      // Loops the music continuously
+        sweetSong.volume = 0.4;     // Lowers volume slightly so it's a cozy background level
+
+        let isDragging = false;
+        let hasTriggered = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        // Pointer event down targets both touch screen drag and cursor clicking 
+        sprayBottle.addEventListener('pointerdown', (e) => {
+            if (hasTriggered) return;
+            isDragging = true;
+            sprayBottle.setPointerCapture(e.pointerId);
+
+            const rect = sprayBottle.getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+
+            // Remove bounce instruction badge once grabbed
+            const dragBadge = sprayBottle.querySelector('.animate-bounce');
+            if (dragBadge) dragBadge.remove();
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging || hasTriggered) return;
+
+            const containerRect = container.getBoundingClientRect();
+            
+            // Limit coordinate shifts relative to the parent bounding frame
+            let leftX = e.clientX - containerRect.left - dragOffset.x;
+            let topY = e.clientY - containerRect.top - dragOffset.y;
+
+            const maxLeft = containerRect.width - sprayBottle.offsetWidth;
+            const maxTop = containerRect.height - sprayBottle.offsetHeight;
+
+            leftX = Math.max(0, Math.min(leftX, maxLeft));
+            topY = Math.max(0, Math.min(topY, maxTop));
+
+            sprayBottle.style.right = 'auto';
+            sprayBottle.style.bottom = 'auto';
+            sprayBottle.style.left = `${leftX}px`;
+            sprayBottle.style.top = `${topY}px`;
+
+            // Constantly monitor distance to center character
+            checkCollision();
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging || hasTriggered) return;
+            isDragging = false;
+            resetBottlePos();
+        });
+
+        function resetBottlePos() {
+            sprayBottle.style.transition = 'all 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
+            sprayBottle.style.left = 'auto';
+            sprayBottle.style.top = 'auto';
+            sprayBottle.style.right = '40px';
+            sprayBottle.style.bottom = '40px';
+
+            setTimeout(() => {
+                sprayBottle.style.transition = '';
+            }, 500);
+        }
+
+        function checkCollision() {
+            const charRect = characterWrapper.getBoundingClientRect();
+            const bottleRect = sprayBottle.getBoundingClientRect();
+
+            const charCenterX = charRect.left + charRect.width / 2;
+            const charCenterY = charRect.top + charRect.height / 2;
+            const bottleCenterX = bottleRect.left + bottleRect.width / 2;
+            const bottleCenterY = bottleRect.top + bottleRect.height / 2;
+
+            const distance = Math.hypot(charCenterX - bottleCenterX, charCenterY - bottleCenterY);
+
+            // Trigger when dragged within 140px range of the centered character
+            if (distance < 140) {
+                isDragging = false;
+                hasTriggered = true;
+                triggerSequence();
+            }
+        }
+
+        function triggerSequence() {
+            // Hide the guide rings and header instructions immediately
+            targetRing.style.opacity = '0';
+            headerGuide.style.opacity = '0';
+
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            // Animate spray bottle to correct spraying rotation right next to character
+            sprayBottle.style.transition = 'all 0.4s ease';
+            sprayBottle.style.left = `${centerX + 30}px`;
+            sprayBottle.style.top = `${centerY - 50}px`;
+            sprayBottle.style.transform = 'translate(-50%, -50%) rotate(-45deg) scale(1.1)';
+
+            // --- AUDIO PLAY: Spray Sound Effect ---
+            spraySound.play().catch(err => console.log("Audio playback blocked: ", err));
+
+            // Spawn magical mist spray effect
+            setTimeout(() => {
+                const bRect = sprayBottle.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                const nozzleX = bRect.left - containerRect.left;
+                const nozzleY = bRect.top - containerRect.top;
+
+                createMagicMist(nozzleX, nozzleY);
+
+                // Disappear the bottle
+                setTimeout(() => {
+                    sprayBottle.style.opacity = '0';
+                    sprayBottle.style.pointerEvents = 'none';
+                }, 350);
+            }, 450);
+
+            // Leeches fly inwards and attach onto the character's cheeks
+            setTimeout(() => {
+                leech1.classList.remove('wiggling');
+                leech2.classList.remove('wiggling');
+
+                leech1.style.top = '50%';
+                leech1.style.left = '50%';
+                leech1.style.transform = 'translate(-110%, -60%) scale(0.8)';
+
+                leech2.style.top = '50%';
+                leech2.style.left = '50%';
+                leech2.style.transform = 'translate(10%, 10%) scale(0.8)';
+
+                // --- AUDIO PLAY: Leech Movement Pop Effect ---
+                leechSound.play().catch(err => console.log("Audio playback blocked: ", err));
+            }, 800);
+
+            // Sequence character changes every 0.30 seconds
+            setTimeout(() => {
+                // Change to Stage 2 (Surprised / Transforming) after 0.30s
+                char1.classList.add('hidden');
+                char2.classList.remove('hidden');
+
+                setTimeout(() => {
+                    // Change to Stage 3 (Relieved & Happy) after another 0.30s
+                    char2.classList.add('hidden');
+                    char3.classList.remove('hidden');
+
+                    // Hold Stage 3 happy expression for 1 full second before presenting the popup
+                    setTimeout(() => {
+                        // Soft fade-out the actors so the apology stands out cleanly
+                        characterWrapper.style.transition = 'opacity 0.8s ease';
+                        characterWrapper.style.opacity = '0';
+                        leech1.style.transition = 'opacity 0.8s ease';
+                        leech1.style.opacity = '0';
+                        leech2.style.transition = 'opacity 0.8s ease';
+                        leech2.style.opacity = '0';
+
+                        // Centered premium fade-in card
+                        popupMessage.classList.remove('hidden');
+                        popupMessage.classList.add('fade-in-popup');
+
+                        // --- AUDIO PLAY: Start the sweet music loop ---
+                        sweetSong.play().catch(err => console.log("Music playback blocked: ", err));
+                    }, 1500);
+
+                }, 1000); // 0.30s interval
+            }, 1400); 
+        }
+
+        function createMagicMist(x, y) {
+            for (let i = 0; i < 35; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'spray-mist';
+                container.appendChild(particle);
+
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.opacity = '1';
+
+                // Physical momentum directing mist spray towards character on the left
+                const angle = (Math.random() * -70 - 135) * Math.PI / 180; 
+                const speed = Math.random() * 8 + 4;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+
+                let posX = x;
+                let posY = y;
+                let life = 1.0;
+
+                const animateParticle = () => {
+                    if (life <= 0) {
+                        particle.remove();
+                        return;
+                    }
+                    posX += vx;
+                    posY += vy;
+                    life -= 0.035;
+
+                    particle.style.left = `${posX}px`;
+                    particle.style.top = `${posY}px`;
+                    particle.style.opacity = life;
+                    particle.style.transform = `scale(${1 + (1 - life) * 3})`;
+
+                    requestAnimationFrame(animateParticle);
+                };
+                requestAnimationFrame(animateParticle);
+            }
+        }
+
+        // --- NEW: Handle Tab Switching, Minimizing, or Leaving the Page ---
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        // Pause the song if the user leaves the tab or minimizes the browser
+        sweetSong.pause();
+    } else {
+        // Only resume playing if the apology card sequence has already been triggered
+        if (!popupMessage.classList.contains('hidden')) {
+            sweetSong.play().catch(err => console.log("Audio resume blocked: ", err));
+        }
+    }
+});
+
+// Explicit cleanup just in case they navigate away on older mobile browsers
+window.addEventListener('pagehide', () => {
+    sweetSong.pause();
+});
+    </script>
+</body>
+</html>
